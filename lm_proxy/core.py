@@ -213,6 +213,24 @@ async def chat_completions(request: ChatCompletionRequest, raw_request: Request)
     connection, llm_params["model"] = resolve_connection_and_model(
         env.config, llm_params.get("model", "default_model")
     )
+    
+    # Filter out OpenAI-specific parameters that aren't supported by other providers
+    openai_only_params = {
+        "stream_options", "logprobs", "top_logprobs", "logit_bias",
+        "audio", "modalities", "prediction", "service_tier", "store",
+        "prompt_cache_key", "prompt_cache_retention", "safety_identifier",
+        "verbosity", "web_search_options"
+    }
+    
+    # Get connection config to determine API type
+    conn_config = env.config.connections.get(connection, {})
+    api_type = conn_config.get("api_type", "") if isinstance(conn_config, dict) else ""
+    
+    # Remove OpenAI-specific params for non-OpenAI providers
+    if api_type and api_type.lower() != "openai":
+        for param in openai_only_params:
+            llm_params.pop(param, None)
+    
     ctx = RequestContext(
         request=request,
         http_request=raw_request,
