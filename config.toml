@@ -26,6 +26,7 @@ api_key  = "env:ANTHROPIC_API_KEY"
 
 [routing]
 "gpt*" = "openai.*"
+"claude-4.5-sonnet" = "anthropic.claude-sonnet-4-5"
 "claude*" = "anthropic.*"
 "gemini*" = "google.*"
 "*" = "openai.gpt-5"
